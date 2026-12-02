@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>io.github.bobdust</groupId>
+        <artifactId>nsrs-solution</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <!-- Project Identifiers -->
+    <artifactId>nsrs</artifactId>
+    <version>1.0.1</version>
+    <packaging>jar</packaging>
+
+    <!-- Required Metadata -->
+    <name>BobDust RPC Sockets</name>
+    <description>(Non-Sucking) RPC socket library.</description>
+    <url>https://github.com/bobdust/NSRS</url>
+
+    <licenses>
+        <license>
+            <name>The Apache License, Version 2.0</name>
+            <url>http://apache.org</url>
+        </license>
+        <license>
+            <name>Commercial Restricted License</name>
+            <url>https://github.com/bobdust/NSRS/blob/master/LICENSE.md</url>
+            <distribution>manual</distribution>
+            <comments>Non-commercial use allowed; commercial use requires a separate license.</comments>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <name>Bob Dust</name>
+            <email>ceillingbob@gmail.com</email>
+            <organization>Bob Dust</organization>
+            <organizationUrl>https://github.com/bobdust</organizationUrl>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:git://://github.com</connection>
+        <developerConnection>scm:git:ssh://github.com:bobdust/NSRS.git</developerConnection>
+        <url>https://github.com</url>
+    </scm>
+
+    <properties>
+        <maven.deploy.skip>false</maven.deploy.skip>
+    </properties>
+
+    <!-- External Libraries -->
+    <dependencies>
+    </dependencies>
+</project>
