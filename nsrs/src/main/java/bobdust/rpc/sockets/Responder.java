@@ -1,10 +1,10 @@
 package bobdust.rpc.sockets;
 
 import java.io.IOException;
-import java.util.function.Supplier;
+import bobdust.core.function.*;
 
 public interface Responder {
-    void start();
+    void start() throws InterruptedException;
 
     void stop() throws IOException;
 

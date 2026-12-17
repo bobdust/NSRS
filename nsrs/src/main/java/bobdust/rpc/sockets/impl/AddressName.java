@@ -2,7 +2,17 @@ package bobdust.rpc.sockets.impl;
 
 import bobdust.rpc.sockets.impl.helpers.TcpClientHelper;
 
-public record AddressName(String hostOrIp) {
+public final class AddressName {
+    private final String hostOrIp;
+
+    public AddressName(String hostOrIp) {
+        this.hostOrIp = hostOrIp;
+    }
+
+    public String hostOrIp() {
+        return hostOrIp;
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj)

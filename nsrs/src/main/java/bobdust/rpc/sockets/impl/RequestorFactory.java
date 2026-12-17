@@ -5,9 +5,9 @@ import java.lang.invoke.MethodHandles;
 import java.lang.reflect.*;
 import java.net.UnknownHostException;
 import java.util.*;
+import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Function;
-import java.util.stream.Collectors;
+import bobdust.core.function.*;
 
 import bobdust.rpc.sockets.*;
 import javassist.*;
@@ -15,18 +15,18 @@ import javassist.*;
 public class RequestorFactory {
 	private static final ConcurrentHashMap<Map.Entry<AddressName, Integer>, RequestorFactory> instances = new ConcurrentHashMap<>();
 
-	public static <T> T get(Class<T> clazz, String host, int port) throws UnknownHostException, IOException {
-		var instance = getInstance(host, port);
+	public static <T> T get(Class<T> clazz, String host, int port) throws UnknownHostException, IOException, InterruptedException {
+		RequestorFactory instance = getInstance(host, port);
 		return instance.connectChannel(host, port).mount(clazz).As(clazz);
 	}
 
-	public static Channel connect(String host, int port) throws UnknownHostException, IOException {
-		var instance = getInstance(host, port);
+	public static Channel connect(String host, int port) throws UnknownHostException, IOException, InterruptedException {
+		RequestorFactory instance = getInstance(host, port);
 		return instance.connectChannel(host, port);
 	}
 
 	private static RequestorFactory getInstance(String host, int port) {
-		var key = Map.entry(new AddressName(host), port);
+		Entry<AddressName, Integer> key = new AbstractMap.SimpleImmutableEntry<>(new AddressName(host), port);
 		RequestorFactory instance;
 		synchronized (instances) {
 			if (instances.containsKey(key)) {
@@ -45,19 +45,25 @@ public class RequestorFactory {
 		channels = new ConcurrentHashMap<>();
 	}
 
-	private Channel connectChannel(String host, int port) throws UnknownHostException, IOException {
-		instances.put(Map.entry(new AddressName(host), port), this);
+	private Channel connectChannel(String host, int port) throws UnknownHostException, IOException, InterruptedException {
+		instances.put(new AbstractMap.SimpleImmutableEntry<>(new AddressName(host), port), this);
 		return buildChannel(host, port).connect();
 	}
 
 	private Channel buildChannel(String host, int port) {
-		var key = Map.entry(new AddressName(host), port);
+		Entry<AddressName, Integer> key = new AbstractMap.SimpleImmutableEntry<>(new AddressName(host), port);
 		Channel channel = null;
 		synchronized (channels) {
 			if (channels.containsKey(key)) {
-				var existingChannel = channels.get(key);
-				if (existingChannel instanceof ChannelImpl channelImpl && !channelImpl.isClosed()) {
-					channels.remove(key);
+				Channel existingChannel = channels.get(key);
+				if (existingChannel instanceof ChannelImpl) {
+					@SuppressWarnings("resource")
+					ChannelImpl channelImpl = (ChannelImpl) existingChannel;
+					if (!channelImpl.isClosed()) {
+						channels.remove(key);
+					} else {
+						channel = channels.get(key);
+					}
 				} else {
 					channel = channels.get(key);
 				}
@@ -67,11 +73,14 @@ public class RequestorFactory {
 		if (channel != null) {
 			return channel;
 		}
-		channel = new ChannelImpl(host, port, (clazz, send) -> {
-			try {
-				return buildRequestor(clazz, send);
-			} catch (Exception e) {
-				throw new RuntimeException(e);
+		channel = new ChannelImpl(host, port, new BiFunction<Class<?>, Function<Command, CommandResult>, Object>() {
+			@Override
+			public Object apply(Class<?> clazz, Function<Command, CommandResult> send) {
+				try {
+					return buildRequestor(clazz, send);
+				} catch (Exception e) {
+					throw new RuntimeException(e);
+				}
 			}
 		});
 		channels.put(key, channel);
@@ -80,7 +89,7 @@ public class RequestorFactory {
 
 	private Object buildRequestor(Class<?> clazz, Function<Command, CommandResult> send)
 			throws NotFoundException, CannotCompileException, InstantiationException,
-			IllegalAccessException, IllegalArgumentException, InvocationTargetException, NoSuchMethodException {
+			IllegalAccessException, IllegalArgumentException, InvocationTargetException, NoSuchMethodException, IOException {
 		ClassPool pool = ClassPool.getDefault();
 		String superClassName = Requestor.class.getName();
 		CtClass ctClass = pool.makeClass(String.format("%s_%s", superClassName, clazz.getSimpleName()));
@@ -97,23 +106,44 @@ public class RequestorFactory {
 
 		for (Method m : clazz.getMethods()) {
 			List<CtClass> parameterTypes = new ArrayList<CtClass>();
-			var paramTypes = m.getParameterTypes();
+			Class<?>[] paramTypes = m.getParameterTypes();
 			for (Class<?> c : paramTypes) {
 				parameterTypes.add(pool.get(c.getName()));
 			}
 			CtClass[] types = new CtClass[parameterTypes.size()];
 			parameterTypes.toArray(types);
-			var methodName = m.getName();
+			String methodName = m.getName();
 			CtMethod methodContract = interfaceClass.getDeclaredMethod(methodName, types);
 			CtClass returnType = methodContract.getReturnType();
-			String body = "super.invoke($args, \"%s\", \"%s\", new String[]{%s}, new String[]{%s});";
+			String body = parameterTypes.size() > 0 ? "super.invoke($args, \"%s\", \"%s\", new String[]{%s}, new String[]{%s});" : "super.invoke($args, \"%s\", \"%s\", new String[0], new String[0]);";
+			ArrayList<String> paramNames = new ArrayList<>();
+			for (int i = 0; i < parameterTypes.size(); i++) {
+				paramNames.add(String.format("\"param%d\"", i));
+			}
+			String delimiter = ", ";
+			StringBuilder sbNames = new StringBuilder();
+			for (int i = 0; i < paramNames.size(); i++) {
+				sbNames.append(paramNames.get(i));
+				if (i < paramNames.size() - 1) {
+					sbNames.append(delimiter);
+				}
+			}
+			ArrayList<String> pTypes = new ArrayList<>();
+			for (Class<?> c : paramTypes) {
+				pTypes.add(String.format("\"%s\"", c.getName()));
+			}
+			StringBuilder sbTypes = new StringBuilder();
+			for (int i = 0; i < pTypes.size(); i++) {
+				sbTypes.append(pTypes.get(i));
+				if (i < pTypes.size() - 1) {
+					sbTypes.append(delimiter);
+				}
+			}
 			body = String.format(body,
 					clazz.getName(),
 					methodName,
-					Arrays.stream(m.getParameters()).map(p -> String.format("\"%s\"", p.getName()))
-							.collect(Collectors.joining(", ")),
-					Arrays.stream(paramTypes).map(c -> String.format("\"%s\"", c.getName()))
-							.collect(Collectors.joining(", ")));
+					sbNames.toString(),
+					sbTypes.toString());
 			if (!returnType.equals(CtClass.voidType)) {
 				body = String.format("return ($r)%s", body);
 			}
@@ -129,9 +159,9 @@ public class RequestorFactory {
 		}
 
 		// ctClass.writeFile();
-		var proxyClass = ctClass.toClass(MethodHandles.lookup());
+		Class<?> proxyClass = ctClass.toClass();
 
-		var instance = proxyClass.getConstructor(new Class[] { Function.class }).newInstance(send);
+		Object instance = proxyClass.getConstructor(new Class[] { Function.class }).newInstance(send);
 		return instance;
 	}
 

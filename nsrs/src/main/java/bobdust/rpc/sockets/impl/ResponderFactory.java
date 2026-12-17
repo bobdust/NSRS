@@ -1,10 +1,9 @@
 package bobdust.rpc.sockets.impl;
 
 import java.io.IOException;
-import java.lang.invoke.MethodHandles;
 import java.lang.reflect.InvocationTargetException;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.*;
+import bobdust.core.function.*;
 
 import bobdust.rpc.sockets.*;
 import javassist.*;
@@ -13,7 +12,7 @@ public class ResponderFactory {
 	private static final ConcurrentHashMap<Integer, ResponderFactory> instances = new ConcurrentHashMap<Integer, ResponderFactory>();
 
 	private static ResponderFactory getInstance(int port) {
-		var key = port;
+		int key = port;
 		ResponderFactory instance;
 		synchronized (instances) {
 			if (instances.containsKey(key)) {
@@ -30,18 +29,21 @@ public class ResponderFactory {
 	}
 
 	public static <T> Responder get(final Class<T> clazz, int port) throws IOException {
-		var instance = getInstance(port);
-		var responder = instance.get(port, clazz);
+		ResponderFactory instance = getInstance(port);
+		Responder responder = instance.get(port, clazz);
 		return responder;
 	}
 
 	public static Responder listen(int port) {
-		var instance = getInstance(port);
-		var responder = instance.get(port, p -> {
-			try {
-				return instance.buildResponder(p);
-			} catch (Exception e) {
-				throw new RuntimeException(e);
+		final ResponderFactory instance = getInstance(port);
+		Responder responder = instance.get(port, new IntFunction<Responder>() {
+			@Override
+			public Responder apply(int p) {
+				try {
+					return instance.buildResponder(p);
+				} catch (Exception e) {
+					throw new RuntimeException(e);
+				}
 			}
 		});
 		return responder;
@@ -54,25 +56,31 @@ public class ResponderFactory {
 	}
 
 	@SuppressWarnings("unchecked")
-	public <T> SingleResponder<T> get(int port, Class<T> clazz) throws IOException {
+	public <T> SingleResponder<T> get(int port, final Class<T> clazz) throws IOException {
 		instances.put(port, this);
-		return (SingleResponder<T>) get(port, p -> {
-			try {
-				return buildResponder(p, clazz, () -> {
-					try {
-						return clazz.getDeclaredConstructor().newInstance();
-					} catch (Exception e) {
-						throw new RuntimeException(e);
-					}
-				});
-			} catch (Exception e) {
-				throw new RuntimeException(e);
+		return (SingleResponder<T>) get(port, new IntFunction<Responder>() {
+			@Override
+			public Responder apply(final int p) {
+				try {
+					return buildResponder(p, clazz, new Supplier<T>() {
+						@Override
+						public T get() {
+							try {
+								return clazz.getDeclaredConstructor().newInstance();
+							} catch (Exception e) {
+								throw new RuntimeException(e);
+							}
+						}
+					});
+				} catch (Exception e) {
+					throw new RuntimeException(e);
+				}
 			}
 		});
 	}
 
 	private Responder get(int port, IntFunction<Responder> buildResponder) {
-		var key = port;
+		int key = port;
 		Responder responder;
 		synchronized (objects) {
 			if (objects.containsKey(key)) {
@@ -93,8 +101,8 @@ public class ResponderFactory {
 
 	private Responder buildResponder(int port) throws NotFoundException, CannotCompileException, InstantiationException,
 			IllegalAccessException, IllegalArgumentException, InvocationTargetException, NoSuchMethodException {
-		var proxyClass = extend(ResponderImpl.class, "%d".formatted(port));
-		var responder = (Responder) proxyClass.getDeclaredConstructor(int.class).newInstance(port);
+		Class<?> proxyClass = extend(ResponderImpl.class, String.format("%d", port));
+		Responder responder = (Responder) proxyClass.getDeclaredConstructor(int.class).newInstance(port);
 		return responder;
 	}
 
@@ -107,10 +115,10 @@ public class ResponderFactory {
 			IllegalArgumentException,
 			InvocationTargetException,
 			NoSuchMethodException {
-		var proxyClass = extend(SingleResponderImpl.class, clazz.getSimpleName());
+		Class<?> proxyClass = extend(SingleResponderImpl.class, clazz.getSimpleName());
 
 		@SuppressWarnings("unchecked")
-		var instance = (SingleResponder<T>) proxyClass.getDeclaredConstructor(int.class, Class.class, Supplier.class)
+		SingleResponder<T> instance = (SingleResponder<T>) proxyClass.getDeclaredConstructor(int.class, Class.class, Supplier.class)
 				.newInstance(port, clazz, factory);
 
 		return instance;
@@ -118,17 +126,17 @@ public class ResponderFactory {
 
 	private <TBase, T> Class<?> extend(Class<TBase> baseClass, String derivedSuffix)
 			throws NotFoundException, CannotCompileException {
-		var pool = ClassPool.getDefault();
-		var superClassName = baseClass.getName();
-		var ctClass = pool.makeClass(String.format("%s_%s", superClassName, derivedSuffix));
-		var superClass = pool.get(superClassName);
+		ClassPool pool = ClassPool.getDefault();
+		String superClassName = baseClass.getName();
+		CtClass ctClass = pool.makeClass(String.format("%s_%s", superClassName, derivedSuffix));
+		CtClass superClass = pool.get(superClassName);
 		ctClass.setSuperclass(superClass);
-		var constructor = CtNewConstructor.make(
+		CtConstructor constructor = CtNewConstructor.make(
 				new CtClass[] { CtClass.intType, pool.get(Class.class.getName()), pool.get(Supplier.class.getName()) },
 				new CtClass[] { pool.get(IOException.class.getName()) },
 				ctClass);
 		ctClass.addConstructor(constructor);
-		var proxyClass = ctClass.toClass(MethodHandles.lookup());
+		Class<?> proxyClass = ctClass.toClass();
 		return proxyClass;
 	}
 }

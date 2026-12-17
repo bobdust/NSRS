@@ -1,6 +1,6 @@
 package bobdust.rpc.sockets.impl;
 
-import java.util.function.Function;
+import bobdust.core.function.*;
 
 import bobdust.rpc.sockets.*;
 
@@ -29,7 +29,7 @@ abstract class Requestor {
 		}
 		else
 		{
-			var exception = result.getException();
+			Throwable exception = result.getException();
 			if(exception != null)
 			{
 				throw(exception);

@@ -3,7 +3,7 @@ package bobdust.rpc.sockets.impl;
 import java.io.*;
 import java.net.*;
 import java.util.concurrent.*;
-import java.util.function.*;
+import bobdust.core.function.*;
 
 import bobdust.rpc.sockets.*;
 
@@ -16,7 +16,8 @@ class ChannelImpl implements Channel, Closeable {
 	private final ConcurrentHashMap<Class<?>, Object> requestors;
 	private final BiFunction<Class<?>, Function<Command, CommandResult>, Object> requestorFactory;
 
-	protected ChannelImpl(String host, int port, BiFunction<Class<?>, Function<Command, CommandResult>, Object> requestorFactory) {
+	protected ChannelImpl(String host, int port,
+			BiFunction<Class<?>, Function<Command, CommandResult>, Object> requestorFactory) {
 		this.host = host;
 		this.port = port;
 		this.requestorFactory = requestorFactory;
@@ -34,7 +35,7 @@ class ChannelImpl implements Channel, Closeable {
 	}
 
 	@Override
-	public Channel connect() throws UnknownHostException, IOException {
+	public Channel connect() throws UnknownHostException, IOException, InterruptedException {
 		if (socket == null || isClosed) {
 			socket = new Socket(host, port);
 			pipeline = new CommandPipeline(
@@ -55,11 +56,14 @@ class ChannelImpl implements Channel, Closeable {
 	@Override
 	public <T> Channel mount(Class<T> clazz) {
 		if (!requestors.containsKey(clazz)) {
-			var requestor = requestorFactory.apply(clazz, command -> {
-				try {
-					return send(command);
-				} catch (Exception e) {
-					throw new RuntimeException(e);
+			Object requestor = requestorFactory.apply(clazz, new Function<Command, CommandResult>() {
+				@Override
+				public CommandResult apply(Command command) {
+					try {
+						return send(command);
+					} catch (Exception e) {
+						throw new RuntimeException(e);
+					}
 				}
 			});
 			requestors.put(clazz, requestor);

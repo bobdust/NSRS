@@ -5,7 +5,7 @@ import java.lang.reflect.*;
 import java.net.*;
 import java.util.*;
 import java.util.concurrent.*;
-import java.util.function.*;
+import bobdust.core.function.*;
 
 import bobdust.rpc.sockets.*;
 import bobdust.rpc.sockets.Parameter;
@@ -43,8 +43,8 @@ abstract class ResponderImpl implements Responder {
 						Command command = (Command) data;
 						try {
 							Object commander;
-							var contractType = getContractType(command);
-							Map.Entry<String, String> key = Map.entry(pipeline.getId(), contractType);
+							String contractType = getContractType(command);
+							Map.Entry<String, String> key = new AbstractMap.SimpleImmutableEntry<>(pipeline.getId(), contractType);
 							synchronized (commanders) {
 								if (commanders.containsKey(key)) {
 									commander = commanders.get(key);
@@ -53,7 +53,7 @@ abstract class ResponderImpl implements Responder {
 									commanders.put(key, commander);
 								}
 							}
-							var parameters = command.getParameters();
+							Parameter[] parameters = command.getParameters();
 							List<Class<?>> parameterTypes = new ArrayList<Class<?>>();
 							for (Parameter o : parameters) {
 								parameterTypes.add(Class.forName(o.type()));
@@ -62,15 +62,19 @@ abstract class ResponderImpl implements Responder {
 							parameterTypes.toArray(types);
 							Method method = commander.getClass().getMethod(
 									command.getOperationName(), types);
-							Object returnValue = method.invoke(commander,
-									Arrays.stream(parameters).map(x -> x.value()).toArray());
+							List<Object> values = new ArrayList<>();
+							for (Parameter p : parameters) {
+								values.add(p.value());
+							}
+							Object returnValue = method.invoke(commander, values.toArray());
 							if (method.getReturnType() == void.class) {
 								result = command.doReturn();
 							} else {
 								result = command.doReturn(returnValue);
 							}
 						} catch (Exception e) {
-							if (e instanceof InvocationTargetException ite) {
+							if (e instanceof InvocationTargetException) {
+								InvocationTargetException ite = (InvocationTargetException) e; 
 								result = command.doThrow(ite.getTargetException());
 							} else {
 								result = command.doThrow(e);
@@ -102,7 +106,7 @@ abstract class ResponderImpl implements Responder {
 		return factories.get(contractType).get();
 	}
 
-	public void start() {
+	public void start() throws InterruptedException {
 		if (listenTask.getState() != Thread.State.RUNNABLE) {
 			listenTask.start();
 		}
@@ -117,8 +121,13 @@ abstract class ResponderImpl implements Responder {
 	}
 
 	public <TContract, TImplementation extends TContract> Responder register(Class<TContract> clazz,
-			Supplier<TImplementation> factory) {
-		factories.put(clazz.getName(), () -> factory.get());
+			final Supplier<TImplementation> factory) {
+		factories.put(clazz.getName(), new Supplier<Object>() {
+			@Override
+			public Object get() {
+				return factory.get();
+			}
+		});
 		return this;
 	}
 }

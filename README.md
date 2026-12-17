@@ -1,10 +1,10 @@
 # README #
 
 * Quick summary: (Non-Sucking) RPC socket library.
-* Version: 1.0.1.
+* Version: 1.0.2.
 * Dependencies:
-  * JRE 25
-  * javassist 3.33.0-GA
+  * JRE 7/8/11/17/21/25
+  * javassist 3.23.2-GA/3.33.0-GA
 
 ## Usage ##
 
@@ -18,14 +18,14 @@ Add this dependency to your `pom.xml`:
 <dependency>
     <groupId>io.github.bobdust</groupId>
     <artifactId>nsrs</artifactId>
-    <version>1.0.1</version>
+    <version>1.0.2</version>
 </dependency>
 ```
 
 Or run
 
 ```shell
-mvn dependency:get -Dartifact=io.github.bobdust:nsrs:1.0.1
+mvn dependency:get -Dartifact=io.github.bobdust:nsrs:1.0.2
 
 ```
 
@@ -34,7 +34,7 @@ mvn dependency:get -Dartifact=io.github.bobdust:nsrs:1.0.1
 Add this to your `build.gradle`:
 
 ```groovy
-implementation 'io.github.bobdust:nsrs:1.0.1'
+implementation 'io.github.bobdust:nsrs:1.0.2'
 ```
 
 ### Gradle (Kotlin) ###
@@ -42,7 +42,7 @@ implementation 'io.github.bobdust:nsrs:1.0.1'
 Add this to your `build.gradle.kts`:
 
 ```kotlin
-implementation("io.github.bobdust:nsrs:1.0.1")
+implementation("io.github.bobdust:nsrs:1.0.2")
 ```
 
 Define service contracts
@@ -130,6 +130,7 @@ public class Listener {
    .<Gratitude, GratitudeImpl>register(Gratitude.class, () -> new GratitudeImpl())
    .start();
   System.out.println("Greeting Assistant started.");
+  System.in.read();
  }
 
 }

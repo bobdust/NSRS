@@ -43,7 +43,7 @@ class CommandPipeline extends PipelineDecorator {
 	public BinarySequence post(BinarySequence request) throws InterruptedException, IOException, TimeoutException
 	{
 		ChannelContext context = ChannelContext.create();
-		var token = context.getToken();
+		UUID token = context.getToken();
 		send(request, token);
 		Object lock = context.getWaitHandle();
 		synchronized(lock)
