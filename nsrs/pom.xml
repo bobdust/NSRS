@@ -21,33 +21,7 @@
         <module>java17</module>
         <module>java21</module>
         <module>java25</module>
+        <module>java27</module>
     </modules>
 
-    <licenses>
-        <license>
-            <name>The Apache License, Version 2.0</name>
-            <url>http://apache.org</url>
-        </license>
-        <license>
-            <name>Commercial Restricted License</name>
-            <url>https://github.com/bobdust/NSRS/blob/master/LICENSE.md</url>
-            <distribution>manual</distribution>
-            <comments>Non-commercial use allowed; commercial use requires a separate license.</comments>
-        </license>
-    </licenses>
-
-    <developers>
-        <developer>
-            <name>Bob Dust</name>
-            <email>ceillingbob@gmail.com</email>
-            <organization>Bob Dust</organization>
-            <organizationUrl>https://github.com/bobdust</organizationUrl>
-        </developer>
-    </developers>
-
-    <scm>
-        <connection>scm:git:git://://github.com</connection>
-        <developerConnection>scm:git:ssh://github.com:bobdust/NSRS.git</developerConnection>
-        <url>https://github.com</url>
-    </scm>
 </project>

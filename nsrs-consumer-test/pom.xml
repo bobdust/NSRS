@@ -18,14 +18,17 @@
         <module>test-java17</module>
         <module>test-java21</module>
         <module>test-java-x</module>
+        <module>test-java25</module>
     </modules>
 
-    <dependencies>
-        <dependency>
-            <groupId>${nsrs.groupId}</groupId>
-            <artifactId>nsrs</artifactId>
-            <version>${nsrs.version}</version>
-        </dependency>
-    </dependencies>
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>${nsrs.groupId}</groupId>
+                <artifactId>nsrs</artifactId>
+                <version>${nsrs.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
 </project>

@@ -153,7 +153,7 @@
         <jdk.version>25</jdk.version>
         <javassist.version>3.33.0-GA</javassist.version>
         <nsrs.groupId>io.github.bobdust</nsrs.groupId>
-        <nsrs.version>1.0.2</nsrs.version>
+        <nsrs.version>1.1.0</nsrs.version>
         <nsrs.source.version>1.0-SNAPSHOT</nsrs.source.version>
         <solution.groupId>bobdust</solution.groupId>
     </properties>

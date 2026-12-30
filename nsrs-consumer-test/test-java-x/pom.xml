@@ -12,7 +12,8 @@
     <artifactId>test-java-x</artifactId>
 
     <properties>
-        <maven.compiler.release>25</maven.compiler.release>
+        <maven.compiler.release>27</maven.compiler.release>
+        <jdk.version>27</jdk.version>
     </properties>
 
     <dependencies>

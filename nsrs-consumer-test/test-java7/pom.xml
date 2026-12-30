@@ -30,17 +30,10 @@
                     <source>1.7</source>
                     <target>1.7</target>
                     <jdkToolchain>
-                        <version>8</version>
+                        <version>7</version>
                     </jdkToolchain>
                 </configuration>
             </plugin>
         </plugins>
     </build>
-    <dependencies>
-        <dependency>
-            <groupId>io.github.bobdust</groupId>
-            <artifactId>nsrs</artifactId>
-            <version>1.0.2</version>
-        </dependency>
-    </dependencies>
 </project>
