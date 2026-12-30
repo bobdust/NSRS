@@ -4,7 +4,7 @@
     xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>io.github.bobdust</groupId>
+        <groupId>bobdust</groupId>
         <artifactId>nsrs-solution</artifactId>
         <version>1.0-SNAPSHOT</version>
     </parent>
@@ -12,7 +12,6 @@
     <artifactId>nsrs-consumer-test</artifactId>
     <packaging>pom</packaging>
     <modules>
-        <module>test-lib</module>
         <module>test-java7</module>
         <module>test-java8</module>
         <module>test-java11</module>
@@ -21,41 +20,11 @@
         <module>test-java-x</module>
     </modules>
 
-    <properties>
-        <maven.compiler.plugin.version>3.13.0</maven.compiler.plugin.version>
-        <maven.jar.plugin.version>3.4.2</maven.jar.plugin.version>
-        <maven.toolchains.plugin.version>3.2.0</maven.toolchains.plugin.version>
-    </properties>
-    <build>
-        <plugins>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-toolchains-plugin</artifactId>
-                <version>${maven.toolchains.plugin.version}</version>
-                <executions>
-                    <!-- Default toolchain for the module -->
-                    <execution>
-                        <id>default-toolchain</id>
-                        <goals>
-                            <goal>toolchain</goal>
-                        </goals>
-                        <configuration>
-                            <toolchains>
-                                <jdk>
-                                    <version>25</version>
-                                </jdk>
-                            </toolchains>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-        </plugins>
-    </build>
     <dependencies>
         <dependency>
-            <groupId>io.github.bobdust</groupId>
+            <groupId>${nsrs.groupId}</groupId>
             <artifactId>nsrs</artifactId>
-            <version>1.0.2</version>
+            <version>${nsrs.version}</version>
         </dependency>
     </dependencies>
 

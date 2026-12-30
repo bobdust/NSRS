@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>bobdust</groupId>
+        <artifactId>mrjar-parent</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <groupId>${nsrs.groupId}</groupId>
+    <artifactId>nsrs</artifactId>
+    <version>${nsrs.version}</version>
+
+    <!-- Required Metadata -->
+    <name>BobDust RPC Sockets</name>
+    <description>(Non-Sucking) RPC socket library.</description>
+    <url>https://github.com/bobdust/NSRS</url>
+
+    <properties>
+        <maven.deploy.skip>false</maven.deploy.skip>
+    </properties>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>${maven.dependency.plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>unpack</id>
+                        <phase>prepare-package</phase>
+                        <goals>
+                            <goal>unpack</goal>
+                        </goals>
+                        <configuration>
+                            <artifactItems>
+                                <artifactItem>
+                                    <groupId>${solution.groupId}</groupId>
+                                    <artifactId>base</artifactId>
+                                    <version>${nsrs.source.version}</version>
+                                    <outputDirectory>${project.build.outputDirectory}</outputDirectory>
+                                    <excludes>META-INF/**</excludes>
+                                </artifactItem>
+                                <artifactItem>
+                                    <groupId>${solution.groupId}</groupId>
+                                    <artifactId>java8</artifactId>
+                                    <version>${nsrs.source.version}</version>
+                                    <outputDirectory>${project.build.outputDirectory}/META-INF/versions/8</outputDirectory>
+                                    <excludes>META-INF/**</excludes>
+                                </artifactItem>
+                                <artifactItem>
+                                    <groupId>${solution.groupId}</groupId>
+                                    <artifactId>java11</artifactId>
+                                    <version>${nsrs.source.version}</version>
+                                    <outputDirectory>${project.build.outputDirectory}/META-INF/versions/11</outputDirectory>
+                                    <excludes>META-INF/**</excludes>
+                                </artifactItem>
+                                <artifactItem>
+                                    <groupId>${solution.groupId}</groupId>
+                                    <artifactId>java17</artifactId>
+                                    <version>${nsrs.source.version}</version>
+                                    <outputDirectory>${project.build.outputDirectory}/META-INF/versions/17</outputDirectory>
+                                    <excludes>META-INF/**</excludes>
+                                </artifactItem>
+                                <artifactItem>
+                                    <groupId>${solution.groupId}</groupId>
+                                    <artifactId>java21</artifactId>
+                                    <version>${nsrs.source.version}</version>
+                                    <outputDirectory>${project.build.outputDirectory}/META-INF/versions/21</outputDirectory>
+                                    <excludes>META-INF/**</excludes>
+                                </artifactItem>
+                                <artifactItem>
+                                    <groupId>${solution.groupId}</groupId>
+                                    <artifactId>java25</artifactId>
+                                    <version>${nsrs.source.version}</version>
+                                    <outputDirectory>${project.build.outputDirectory}/META-INF/versions/25</outputDirectory>
+                                    <excludes>META-INF/**</excludes>
+                                </artifactItem>
+                            </artifactItems>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Enable Multi-Release in MANIFEST.MF -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>${maven.jar.plugin.version}</version>
+                <configuration>
+                    <archive>
+                        <manifestEntries>
+                            <Multi-Release>true</Multi-Release>
+                        </manifestEntries>
+                    </archive>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
